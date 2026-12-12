@@ -1,0 +1,40 @@
+{
+  "name": "readme-aurora",
+  "version": "1.0.0",
+  "description": "Render animated React/JSX components into dark neon SVG cards directly inside GitHub Markdown READMEs.",
+  "type": "module",
+  "main": "./src/build.mjs",
+  "bin": {
+    "readme-aurora": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "build:readme": "node ./bin/cli.mjs build --source README.source.md --output README.md --assets .github/assets --github-user rsmikael"
+  },
+  "keywords": [
+    "github-readme",
+    "github-profile",
+    "svg",
+    "satori",
+    "jsx",
+    "github-actions",
+    "aurora"
+  ],
+  "author": "Raesya Satria Mikaelana <364319017+rsmikael@users.noreply.github.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rsmikael/readme-aurora.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.1",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "satori": "^0.12.2",
+    "sucrase": "^3.35.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0"
+  }
+}

@@ -1,0 +1,140 @@
+```aurora width=860 height=200
+<div style={{
+  width: '100%', height: '100%', background: '#08080c',
+  display: 'flex', flexDirection: 'column', justifyContent: 'center',
+  fontFamily: 'Inter', position: 'relative', overflow: 'hidden',
+  borderRadius: 16, border: '1px solid rgba(110,80,220,0.22)',
+  padding: '0 48px', gap: 10
+}}>
+  <style>
+    {`
+      @keyframes drift-a {
+        0%, 100% { transform: translateX(0px); opacity: 0.85; }
+        50% { transform: translateX(280px); opacity: 1; }
+      }
+      @keyframes drift-b {
+        0%, 100% { transform: translateX(0px); opacity: 0.7; }
+        50% { transform: translateX(-220px); opacity: 1; }
+      }
+      @keyframes drift-c {
+        0%, 100% { transform: translateX(0px); opacity: 0.8; }
+        50% { transform: translateX(180px); opacity: 0.55; }
+      }
+      #aurora-1 { animation: drift-a 9s ease-in-out infinite; }
+      #aurora-2 { animation: drift-b 12s ease-in-out infinite; }
+      #aurora-3 { animation: drift-c 10s ease-in-out infinite; }
+    `}
+  </style>
+
+  <svg width="860" height="200" style={{ position: 'absolute', top: 0, left: 0 }}>
+    <defs>
+      <radialGradient id="ag1" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="rgba(120,30,225,0.75)" />
+        <stop offset="45%" stopColor="rgba(90,20,190,0.32)" />
+        <stop offset="70%" stopColor="rgba(90,20,190,0)" />
+      </radialGradient>
+      <radialGradient id="ag2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="rgba(45,80,255,0.62)" />
+        <stop offset="45%" stopColor="rgba(30,55,210,0.25)" />
+        <stop offset="70%" stopColor="rgba(30,55,210,0)" />
+      </radialGradient>
+      <radialGradient id="ag3" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="rgba(0,180,245,0.42)" />
+        <stop offset="70%" stopColor="rgba(0,180,245,0)" />
+      </radialGradient>
+    </defs>
+    <ellipse id="aurora-1" cx="180" cy="220" rx="280" ry="180" fill="url(#ag1)" />
+    <ellipse id="aurora-2" cx="560" cy="230" rx="260" ry="170" fill="url(#ag2)" />
+    <ellipse id="aurora-3" cx="420" cy="235" rx="200" ry="140" fill="url(#ag3)" />
+  </svg>
+
+  <div style={{ display: 'flex', fontSize: 40, fontWeight: 800, color: '#ffffff', letterSpacing: '-1.2px', lineHeight: 1 }}>
+    readme-aurora
+  </div>
+  <div style={{ display: 'flex', fontSize: 15, color: 'rgba(185,170,255,0.85)', fontWeight: 400 }}>
+    Animated JSX-to-SVG engine for dynamic GitHub profile &amp; project READMEs
+  </div>
+  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+    {['Node.js', 'Satori', 'JSX', 'GitHub Actions'].map(function(tag) {
+      return (
+        <div key={tag} style={{
+          display: 'flex', padding: '4px 12px', borderRadius: 20,
+          background: 'rgba(80,40,220,0.2)', border: '1px solid rgba(110,80,245,0.35)',
+          color: 'rgba(210,200,255,0.9)', fontSize: 12, fontWeight: 600,
+        }}>{tag}</div>
+      );
+    })}
+  </div>
+</div>
+```
+
+Write **React/JSX** components with CSS/SMIL animations inside `README.source.md` and compile them into static, GitHub-compatible SVG cards with live GitHub profile statistics.
+
+## Features
+
+- **JSX to SVG at build time** — Powered by [Satori](https://github.com/vercel/satori) & [Sucrase](https://github.com/alangpierce/sucrase), no headless browser required.
+- **CSS & SMIL SVG animations** — Supports `@keyframes` inside `<style>` tags and `<animateTransform>` on SVG gradients.
+- **Built-in `SocialMediaButton`** — Animated neon pill buttons with automatic local SVG/PNG icon bundling.
+- **Live GitHub stats** — Uses GitHub GraphQL API when `GITHUB_TOKEN` is set, and automatically falls back to the public GitHub REST API for local previews.
+- **Clean owner commit attribution** — Auto-commits under the repository owner's GitHub noreply identity instead of `github-actions[bot]`.
+
+## Usage with GitHub Actions
+
+Create `.github/workflows/readme-aurora.yml` in your repository:
+
+```yaml
+name: Update README
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.source.md'
+      - 'icons/**'
+      - '.github/workflows/readme-aurora.yml'
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate README
+        uses: rsmikael/readme-aurora@main
+        with:
+          source: README.source.md
+          output: README.md
+          assets_dir: .github/assets
+          github_user: rsmikael
+```
+
+## Local CLI
+
+```bash
+npm install
+node bin/cli.mjs build \
+  --source README.source.md \
+  --output README.md \
+  --assets .github/assets \
+  --github-user rsmikael
+```
+
+## Block Parameters
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `width` | `860` | Rendered SVG width in pixels |
+| `height` | `200` | Rendered SVG height in pixels |
+| `link` | — | Wraps the rendered SVG in a clickable `<a>` tag |
+| `inline` | — | Emits an inline `<img>` and merges consecutive inline blocks onto one line |
+| `align` | — | Wraps an inline group in `<p align="center|left|right">` |
+
+## License
+
+MIT © [Raesya Satria Mikaelana](https://github.com/rsmikael)

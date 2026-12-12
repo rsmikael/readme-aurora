@@ -1,0 +1,30 @@
+name: Update README
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.source.md'
+      - '.github/workflows/readme-aurora.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate README
+        uses: ./
+        with:
+          source: README.source.md
+          output: README.md
+          assets_dir: .github/assets
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_user: rsmikael
+          auto_commit: 'true'
+          commit_message: 'Update README via readme-aurora'

@@ -1,0 +1,98 @@
+name: 'README Aurora'
+description: 'Render animated JSX/React components inside Markdown into crisp GitHub-compatible SVGs'
+author: 'Raesya Satria Mikaelana'
+
+branding:
+  icon: 'sparkles'
+  color: 'purple'
+
+inputs:
+  source:
+    description: 'Path to source markdown file'
+    required: false
+    default: 'README.source.md'
+  output:
+    description: 'Path to generated README file'
+    required: false
+    default: 'README.md'
+  assets_dir:
+    description: 'Directory to store generated SVG assets'
+    required: false
+    default: '.github/assets'
+  github_token:
+    description: 'GitHub token for fetching user stats'
+    required: false
+    default: ${{ github.token }}
+  github_user:
+    description: 'GitHub username (defaults to repository owner)'
+    required: false
+    default: ''
+  git_user_name:
+    description: 'Git commit author name (defaults to GitHub profile name)'
+    required: false
+    default: ''
+  git_user_email:
+    description: 'Git commit author email (defaults to GitHub owner noreply email)'
+    required: false
+    default: ''
+  commit_message:
+    description: 'Commit message for auto-commit'
+    required: false
+    default: 'Update README via readme-aurora'
+  auto_commit:
+    description: 'Automatically commit and push generated files as repository owner'
+    required: false
+    default: 'true'
+
+outputs:
+  changed:
+    description: 'Whether README or assets changed (true/false)'
+    value: ${{ steps.commit.outputs.changed }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install readme-aurora dependencies
+      shell: bash
+      run: npm ci --omit=dev --prefix "${{ github.action_path }}"
+
+    - name: Build README with readme-aurora
+      id: build
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+      run: |
+        TARGET_USER="${{ inputs.github_user != '' && inputs.github_user || github.repository_owner }}"
+        node "${{ github.action_path }}/bin/cli.mjs" build \
+          --source "${{ inputs.source }}" \
+          --output "${{ inputs.output }}" \
+          --assets "${{ inputs.assets_dir }}" \
+          --github-user "$TARGET_USER"
+
+    - name: Commit and push changes
+      id: commit
+      if: inputs.auto_commit == 'true'
+      shell: bash
+      run: |
+        COMMIT_NAME="${{ inputs.git_user_name != '' && inputs.git_user_name || steps.build.outputs.git_name }}"
+        COMMIT_EMAIL="${{ inputs.git_user_email != '' && inputs.git_user_email || steps.build.outputs.git_email }}"
+
+        git config user.name "$COMMIT_NAME"
+        git config user.email "$COMMIT_EMAIL"
+
+        git add "${{ inputs.output }}" "${{ inputs.assets_dir }}"
+
+        if git diff --cached --quiet; then
+          echo "No changes to commit."
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        else
+          git commit -m "${{ inputs.commit_message }}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "Committed and pushed updated README as $COMMIT_NAME <$COMMIT_EMAIL>."
+        fi
