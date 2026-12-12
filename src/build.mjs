@@ -101,7 +101,7 @@ export async function buildReadme(options = {}) {
           parts.push(metaOpts.link ? `<a href="${metaOpts.link}">${img}</a>` : img);
         }
 
-        const joined = parts.join('');
+        const joined = parts.join('&nbsp;');
         return groupAlign ? `<p align="${groupAlign}">\n${joined}\n</p>` : joined;
       });
     }
