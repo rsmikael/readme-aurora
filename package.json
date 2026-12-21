@@ -8,7 +8,8 @@
     "readme-aurora": "./bin/cli.mjs"
   },
   "scripts": {
-    "build:readme": "node ./bin/cli.mjs build --source README.source.md --output README.md --assets .github/assets --github-user rsmikael"
+    "build:readme": "node ./bin/cli.mjs build --source README.source.md --output README.md --assets .github/assets --github-user rsmikael",
+    "test": "node --test"
   },
   "keywords": [
     "github-readme",
@@ -31,7 +32,6 @@
   "dependencies": {
     "@fontsource/inter": "^5.1.1",
     "remark-parse": "^11.0.0",
-    "remark-stringify": "^11.0.0",
     "satori": "^0.12.2",
     "sucrase": "^3.35.0",
     "unified": "^11.0.5",

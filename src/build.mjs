@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
-import { parseMeta, parseSource } from './parser.mjs';
+import { parseSource, renderMarkdown } from './parser.mjs';
 import { createElement, renderBlock } from './renderer.mjs';
 import { loadFonts } from './fonts.mjs';
 import { fetchGitHubData } from './github.mjs';
@@ -18,12 +18,9 @@ export async function buildReadme(options = {}) {
   console.log(`  Output:  ${outputPath}`);
   console.log(`  Assets:  ${assetsDir}`);
 
-  const { blocks, relAssets, markdown: initialMarkdown } = await parseSource(
-    sourcePath,
-    assetsDir,
-    outputPath,
-  );
-  let markdown = initialMarkdown;
+  const parsed = await parseSource(sourcePath, assetsDir, outputPath);
+  const { blocks } = parsed;
+  const writtenFiles = [];
 
   await mkdir(assetsDir, { recursive: true });
 
@@ -59,9 +56,6 @@ export async function buildReadme(options = {}) {
       SocialMediaButton: makeSocialMediaButton(createElement, basePath),
     };
 
-    const writtenFiles = [];
-    const inlineFilesMap = new Map();
-
     for (const block of blocks) {
       const svg = await renderBlock(block, fonts, context, basePath);
       const hash = createHash('sha256').update(svg).digest('hex').slice(0, 8);
@@ -69,43 +63,14 @@ export async function buildReadme(options = {}) {
       await writeFile(resolve(assetsDir, filename), svg, 'utf-8');
       writtenFiles.push(filename);
 
-      const metaOpts = parseMeta(block.meta);
-      if (metaOpts.inline) {
-        inlineFilesMap.set(block.index, filename);
-      } else {
-        markdown = markdown.replaceAll(`aurora-card-${block.index}.svg`, filename);
-      }
-
       console.log(`    [${block.index}] -> ${filename}`);
     }
+  }
 
-    if (inlineFilesMap.size > 0) {
-      markdown = markdown.replace(/((?:<!-- __AURORA_INLINE_\d+__ -->)+)/g, (groupStr) => {
-        const indices = [];
-        let m;
-        const regex = /<!-- __AURORA_INLINE_(\d+)__ -->/g;
-        while ((m = regex.exec(groupStr)) !== null) {
-          indices.push(parseInt(m[1], 10));
-        }
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, renderMarkdown(parsed, writtenFiles), 'utf-8');
 
-        const parts = [];
-        let groupAlign;
-        for (const idx of indices) {
-          const block = blocks.find((b) => b.index === idx);
-          if (!block) continue;
-          const metaOpts = parseMeta(block.meta);
-          if (metaOpts.align && !groupAlign) groupAlign = metaOpts.align;
-          const filename = inlineFilesMap.get(idx);
-          if (!filename) continue;
-          const img = `<img src="${relAssets}/${filename}" width="${metaOpts.width}" height="${metaOpts.height}" />`;
-          parts.push(metaOpts.link ? `<a href="${metaOpts.link}">${img}</a>` : img);
-        }
-
-        const joined = parts.join('&nbsp;');
-        return groupAlign ? `<p align="${groupAlign}">\n${joined}\n</p>` : joined;
-      });
-    }
-
+  if (blocks.length > 0) {
     // Remove stale generated SVGs from previous builds
     const existing = await readdir(assetsDir);
     const stalePattern = /^(?:aurora-card-\d+(-[\w]+)?\.svg|readme-aura-component-\d+(-[\w]+)?\.svg)$/;
@@ -116,6 +81,5 @@ export async function buildReadme(options = {}) {
     }
   }
 
-  await writeFile(outputPath, markdown, 'utf-8');
   console.log(`\n  Generated: ${outputPath}\n`);
 }
