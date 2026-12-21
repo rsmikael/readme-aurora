@@ -70,6 +70,16 @@
 
 Write **React/JSX** components with CSS/SMIL animations inside `README.source.md` and compile them into static, GitHub-compatible SVG cards with live GitHub profile statistics.
 
+## Design a card without installing anything
+
+[Download Card Studio](https://github.com/rsmikael/readme-aurora/raw/refs/heads/main/studio.html) and open the HTML file in your browser. You can also open [studio.html](./studio.html) from a local checkout. No account, build step or network connection is needed.
+
+1. Enter your name and headline. Drag skills into order or use the arrow buttons.
+2. Pick a design and palette. The optional animation respects reduced motion.
+3. Download `aurora.svg` next to your README and choose **Copy Markdown**. Paste the line into your README or `README.source.md` and commit both files.
+
+![Sample Card Studio export with violet and teal waves](./examples/aurora.svg)
+
 ## Features
 
 - **JSX to SVG at build time** — Powered by [Satori](https://github.com/vercel/satori) & [Sucrase](https://github.com/alangpierce/sucrase), no headless browser required.
@@ -153,6 +163,10 @@ The command reads the public GitHub API without a token. Missing private activit
 | `link` | — | Wraps the rendered SVG in a clickable `<a>` tag |
 | `inline` | — | Emits an inline `<img>` and merges consecutive inline blocks onto one line |
 | `align` | — | Wraps an inline group in `<p align="center|left|right">` |
+
+## Contributing
+
+See the [local checks and collaboration guide](./CONTRIBUTING.md) to test a change or build a new design with a teammate.
 
 ## License
 
