@@ -70,6 +70,22 @@ const path = require('node:path');
     assert.ok(updated.svg.includes('R &amp; D &lt;design&gt; [beta]'));
     assert.ok(updated.svg.includes('@keyframes drift'));
     assert.ok(updated.svg.includes('>@example<'));
+
+    // Keyboard focus regression: adding and reordering skills.
+    await page.fill('#tag', 'Go');
+    await page.keyboard.press('Enter');
+    assert.equal(
+      await page.evaluate(() => document.activeElement.getAttribute('aria-label')),
+      'Move up Go',
+    );
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(
+      await page.locator('#tags span').allTextContents(),
+      ['JavaScript', 'Go', 'React', 'Python'],
+    );
+    await page.getByRole('button', { name: 'Remove Go', exact: true }).click();
+
     await page.fill('#tag', 'Go');
     await page.click('#add');
     assert.equal(await page.locator('#tags li').count(), 4);
