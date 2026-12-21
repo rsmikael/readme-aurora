@@ -68,8 +68,83 @@ const path = require('node:path');
     assert.equal(await page.locator('#tags li').count(), 3);
     await page.click('#copy');
     assert.ok((await page.inputValue('#snippet')).endsWith('(./aurora.svg)'));
+    const before = await inspect();
+    await page.click('#templates');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('#save-template')]);
+    assert.equal(file.suggestedFilename(), 'aurora-template.json');
+    const saved = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
+    assert.deepEqual(saved, {
+      version: 1,
+      headline: 'A small test',
+      skills: await page.locator('#tags span').allTextContents(),
+      design: await page.locator('#motifs [aria-pressed="true"]').innerText(),
+      palette: await page.locator('#theme').innerText(),
+      motion: true,
+    });
+    await page.keyboard.press('Escape');
+    assert.equal((await inspect()).svg, before.svg);
+    const cards = page.locator('#gallery button');
+    const presets = new Set();
+    for (let i = 0; i < (await cards.count()); i++) {
+      await page.click('#templates');
+      const preview = await cards.nth(i).locator('img').getAttribute('src');
+      await cards.nth(i).press('Enter');
+      const result = await inspect();
+      assert.equal(result.error, undefined);
+      assert.equal(result.svg, decodeURIComponent(preview.slice(preview.indexOf(',') + 1)));
+      assert.equal(await page.inputValue('#title'), 'R & D <design> [beta]');
+      assert.equal(await page.inputValue('#handle'), '@example');
+      presets.add(result.svg);
+    }
+    assert.ok(presets.size >= 4);
+    await page.click('#templates');
+    await page.setInputFiles(
+      '#template-file',
+      path.resolve(__dirname, '../examples/mahasiswa.json'),
+    );
+    await page.locator('#library').waitFor({ state: 'hidden' });
+    const current = await inspect();
+    assert.ok(presets.has(current.svg));
+    assert.match(current.svg, /Mahasiswa Informatika/);
+    await page.click('#templates');
+    for (const invalid of [
+      '{',
+      ' '.repeat(8193),
+      'null',
+      { version: 2 },
+      { palette: 'Missing' },
+      { design: 'Missing' },
+      { motion: 'yes' },
+      { skills: ['JS', 'js'] },
+      { skills: ['one', 'two', 'three', 'four', 'five'] },
+      { skills: [''] },
+      { skills: [23] },
+      { headline: 'a'.repeat(81) },
+      { headline: '\u0000' },
+    ]) {
+      const text = typeof invalid === 'string' ? invalid : JSON.stringify({ ...saved, ...invalid });
+      await page.setInputFiles('#template-file', {
+        name: 'broken.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(text),
+      });
+      await page.locator('#template-error').filter({ hasText: 'valid Card Studio' }).waitFor();
+      assert.equal((await inspect()).svg, current.svg);
+      await page.click('#close-library');
+      await page.click('#templates');
+    }
+    const [picker] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.click('#load-template'),
+    ]);
+    await picker.setFiles(await file.path());
+    await page.locator('#library').waitFor({ state: 'hidden' });
+    assert.equal((await inspect()).svg, before.svg);
     for (const width of [1280, 920, 768, 390, 360, 320]) {
       await page.setViewportSize({ width, height: 850 });
+      await page.click('#templates');
+      assert.ok(await page.locator('#library').evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await page.click('#close-library');
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         'overflow at ' + width,
@@ -87,7 +162,7 @@ const path = require('node:path');
     assert.deepEqual(net, []);
     console.log(
       variants.size,
-      'unique valid SVGs, 6 viewport widths, motion, user input, skill reordering, export, reset, local-only checks passed.',
+      'unique valid SVGs, 6 viewport widths, motion, input, reordering, templates, JSON round trip, export, reset and offline checks passed.',
     );
   } finally {
     await browser.close();

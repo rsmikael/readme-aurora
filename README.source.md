@@ -74,11 +74,21 @@ Write **React/JSX** components with CSS/SMIL animations inside `README.source.md
 
 [Download Card Studio](https://github.com/rsmikael/readme-aurora/raw/refs/heads/main/studio.html) and open the HTML file in your browser. You can also open [studio.html](./studio.html) from a local checkout. No account, build step or network connection is needed.
 
-1. Enter your name and headline. Drag skills into order or use the arrow buttons.
+1. Enter your name and GitHub username. Open **Templates** to try Mahasiswa, Frontend, Data science or Open source. Edit the headline and reorder the skills by dragging them or using the arrow buttons.
 2. Pick a design and palette. The optional animation respects reduced motion.
 3. Download `aurora.svg` next to your README and choose **Copy Markdown**. Paste the line into your README or `README.source.md` and commit both files.
 
-![Sample Card Studio export with violet and teal waves](./examples/aurora.svg)
+| Default card | Mahasiswa template |
+| --- | --- |
+| ![Default profile card with violet and teal waves](./examples/aurora.svg) | ![Student profile in Indonesian with a green mountain design](./examples/mahasiswa.svg) |
+
+### Share a template with a teammate
+
+In **Templates**, choose **Save current template** to download editable JSON. Share that file with a teammate, who can load it through **Templates → Open JSON**. Opening a template replaces the headline, skills, design, palette and motion setting. Save your current template first if you want to keep it.
+
+The JSON leaves out the display name and GitHub username. Check the headline and skills for personal information before sharing. The SVG includes the visible profile details.
+
+**Coba dalam bahasa Indonesia.** Buka **Templates** dan pilih **Mahasiswa**. Sesuaikan nama, username, deskripsi, dan keahlianmu. Untuk berbagi desain dengan teman sekelas, pilih **Save current template**. Lihat [contoh file JSON](./examples/mahasiswa.json).
 
 ## Features
 
