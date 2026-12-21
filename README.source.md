@@ -111,7 +111,6 @@ jobs:
           source: README.source.md
           output: README.md
           assets_dir: .github/assets
-          github_user: rsmikael
 ```
 
 ## Local CLI
@@ -125,12 +124,15 @@ node bin/cli.mjs build \
   --github-user rsmikael
 ```
 
+The Action uses the repository owner by default. Set `github_user` only if you need another profile. Use `npm test` to run the local test suite.
+
 ## Block Parameters
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `width` | `860` | Rendered SVG width in pixels |
 | `height` | `200` | Rendered SVG height in pixels |
+| `alt` | `aurora-card-N` | Accessible image label, for example `alt="Weekly activity"` |
 | `link` | — | Wraps the rendered SVG in a clickable `<a>` tag |
 | `inline` | — | Emits an inline `<img>` and merges consecutive inline blocks onto one line |
 | `align` | — | Wraps an inline group in `<p align="center|left|right">` |

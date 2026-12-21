@@ -4,11 +4,11 @@ Write **React/JSX** components with CSS/SMIL animations inside `README.source.md
 
 ## Features
 
-* **JSX to SVG at build time** — Powered by [Satori](https://github.com/vercel/satori) & [Sucrase](https://github.com/alangpierce/sucrase), no headless browser required.
-* **CSS & SMIL SVG animations** — Supports `@keyframes` inside `<style>` tags and `<animateTransform>` on SVG gradients.
-* **Built-in `SocialMediaButton`** — Animated neon pill buttons with automatic local SVG/PNG icon bundling.
-* **Live GitHub stats** — Uses GitHub GraphQL API when `GITHUB_TOKEN` is set, and automatically falls back to the public GitHub REST API for local previews.
-* **Clean owner commit attribution** — Auto-commits under the repository owner's GitHub noreply identity instead of `github-actions[bot]`.
+- **JSX to SVG at build time** — Powered by [Satori](https://github.com/vercel/satori) & [Sucrase](https://github.com/alangpierce/sucrase), no headless browser required.
+- **CSS & SMIL SVG animations** — Supports `@keyframes` inside `<style>` tags and `<animateTransform>` on SVG gradients.
+- **Built-in `SocialMediaButton`** — Animated neon pill buttons with automatic local SVG/PNG icon bundling.
+- **Live GitHub stats** — Uses GitHub GraphQL API when `GITHUB_TOKEN` is set, and automatically falls back to the public GitHub REST API for local previews.
+- **Clean owner commit attribution** — Auto-commits under the repository owner's GitHub noreply identity instead of `github-actions[bot]`.
 
 ## Usage with GitHub Actions
 
@@ -43,7 +43,6 @@ jobs:
           source: README.source.md
           output: README.md
           assets_dir: .github/assets
-          github_user: rsmikael
 ```
 
 ## Local CLI
@@ -57,12 +56,15 @@ node bin/cli.mjs build \
   --github-user rsmikael
 ```
 
+The Action uses the repository owner by default. Set `github_user` only if you need another profile. Use `npm test` to run the local test suite.
+
 ## Block Parameters
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `width` | `860` | Rendered SVG width in pixels |
 | `height` | `200` | Rendered SVG height in pixels |
+| `alt` | `aurora-card-N` | Accessible image label, for example `alt="Weekly activity"` |
 | `link` | — | Wraps the rendered SVG in a clickable `<a>` tag |
 | `inline` | — | Emits an inline `<img>` and merges consecutive inline blocks onto one line |
 | `align` | — | Wraps an inline group in `<p align="center|left|right">` |
