@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { buildReadme } from '../src/build.mjs';
+import { runProgress } from '../src/progress.mjs';
 
 function parseArgs(argv) {
   const opts = {};
@@ -26,9 +26,11 @@ const args = process.argv.slice(2);
 const command = args[0] && !args[0].startsWith('-') ? args[0] : 'build';
 const opts = parseArgs(command === args[0] ? args.slice(1) : args);
 
-if (opts.help || command !== 'build') {
+if (opts.help || !['build', 'progress'].includes(command)) {
   console.log(`
 Usage: readme-aurora build [options]
+       readme-aurora progress --github-user <login> [--format markdown|json|svg]
+                              [--pairs <count>] [--answers <count>]
 
 Options:
   -s, --source <path>        Source markdown file (default: README.source.md)
@@ -42,7 +44,12 @@ Options:
 }
 
 try {
-  await buildReadme(opts);
+  if (command === 'progress') {
+    process.stdout.write(await runProgress(args.slice(1)));
+  } else {
+    const { buildReadme } = await import('../src/build.mjs');
+    await buildReadme(opts);
+  }
 } catch (err) {
   console.error(`\n  Error: ${err.message}\n`);
   process.exit(1);

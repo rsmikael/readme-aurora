@@ -126,6 +126,23 @@ node bin/cli.mjs build \
 
 The Action uses the repository owner by default. Set `github_user` only if you need another profile. Use `npm test` to run the local test suite.
 
+## Track public milestones
+
+Run this command from the project folder with Node.js 20 or later. Replace `octocat` with your own username.
+
+```sh
+node bin/cli.mjs progress -g octocat
+node bin/cli.mjs progress -g octocat --format svg > milestones.svg
+```
+
+Add `![Public activity estimates](./milestones.svg)` to your profile to share a snapshot. Run the command again to refresh it. Use `--format json` for a structured report.
+
+- Pull Shark uses the number of merged public PRs you authored.
+- Starstruck uses the highest star count on one public, non-fork repository you own.
+- For Pair Extraordinaire and Galaxy Brain, supply verified counts with `--pairs` and `--answers`. They stay unverified when omitted. You can search Discussions for `answered-by:YOUR_LOGIN` to review accepted answers.
+
+The command reads the public GitHub API without a token. Missing private activity, repository transfers and API indexing delays can affect counts. [Community estimates](https://github.com/Schweinepriester/github-profile-achievements#tiers) give you targets. [GitHub](https://docs.github.com/en/account-and-profile/reference/profile-reference#earning-achievements) determines badge eligibility.
+
 ## Block Parameters
 
 | Parameter | Default | Description |
