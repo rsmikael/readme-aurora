@@ -819,7 +819,7 @@ Informatics student · Web development &amp; AI</textarea
           })
           .join('');
         const description = [label, headline, names.join(', ')].filter(Boolean).join(' · ');
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="${miniature ? 430 : 860}" height="${miniature ? 204 : 300}" viewBox="${miniature ? '470 48 390 204' : '0 0 860 300'}" role="img" aria-labelledby="title">
+        const artwork = `<svg xmlns="http://www.w3.org/2000/svg" width="${miniature ? 430 : 860}" height="${miniature ? 204 : 300}" viewBox="${miniature ? '470 48 390 204' : '0 0 860 300'}" role="img" aria-labelledby="title">
   <title id="title">${xml(description)}</title>
   <defs>
     <linearGradient id="spectrum" x2="90%" y2="45%"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
@@ -844,14 +844,17 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
   </g>`
   }
   </g></svg>`;
+        return { artwork, description };
       }
       const dataUri = (value) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(value);
       function render() {
-        svg = scene(motif);
+        const card = scene(motif);
+        svg = card.artwork;
         byId('preview').src = dataUri(svg);
-        byId('preview').alt = byId('title').value.trim() || 'Profile card';
+        byId('preview').alt = card.description;
         byId('size').textContent = '· ' + (new Blob([svg]).size / 1024).toFixed(1) + ' KB';
-        const label = byId('preview').alt.replace(/[\\[\]]/g, '\\$&');
+        // Keep Markdown punctuation and character references literal in the image label.
+        const label = card.description.replace(/[\\[\]<>&*_`~|]/g, '\\$&');
         byId('snippet').value = '![' + label + '](./aurora.svg)';
       }
       function choices() {
@@ -861,7 +864,7 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
         }
         for (const [i, btn] of [...byId('motifs').children].entries()) {
           btn.setAttribute('aria-pressed', i === motif);
-          btn.firstChild.src = dataUri(scene(i, { miniature: true }));
+          btn.firstChild.src = dataUri(scene(i, { miniature: true }).artwork);
         }
         render();
       }
@@ -1025,7 +1028,7 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
         for (const template of templates) {
           const btn = button('', () => applyTemplate({ version: 1, motion: false, ...template }));
           const img = new Image();
-          img.src = dataUri(scene(motifs.indexOf(template.design), { template }));
+          img.src = dataUri(scene(motifs.indexOf(template.design), { template }).artwork);
           img.alt = template.headline + ' · ' + template.skills.join(', ');
           const caption = document.createElement('span');
           caption.textContent = template.name;

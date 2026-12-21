@@ -30,10 +30,26 @@ const path = require('node:path');
         const xml = new DOMParser().parseFromString(svg, 'image/svg+xml');
         return {
           svg,
+          description: xml.querySelector('title')?.textContent,
+          alt: img.alt,
           size: [img.naturalWidth, img.naturalHeight],
           error: xml.querySelector('parsererror')?.textContent,
         };
       });
+    const { unified } = await import('unified');
+    const { default: remarkParse } = await import('remark-parse');
+    const markdown = unified().use(remarkParse);
+    const checkDescription = async (expected) => {
+      const card = await inspect();
+      assert.equal(card.alt, expected);
+      assert.equal(card.description, expected);
+      const [paragraph] = markdown.parse(await page.inputValue('#snippet')).children;
+      assert.equal(paragraph.children.length, 1);
+      const [image] = paragraph.children;
+      assert.equal(image.type, 'image');
+      assert.equal(image.url, './aurora.svg');
+      assert.equal(image.alt, expected);
+    };
     const variants = new Set();
     for (let i = 0; i < (await design.count()); i++) {
       await design.nth(i).click();
@@ -106,6 +122,9 @@ const path = require('node:path');
     const current = await inspect();
     assert.ok(presets.has(current.svg));
     assert.match(current.svg, /Mahasiswa Informatika/);
+    await checkDescription(
+      'R & D <design> [beta] · Mahasiswa Informatika · Membangun aplikasi kampus · JavaScript, Laravel, MySQL',
+    );
     await page.click('#templates');
     for (const invalid of [
       '{',
@@ -153,6 +172,18 @@ const path = require('node:path');
       assert.equal(download.suggestedFilename(), 'aurora.svg');
       assert.equal(fs.readFileSync(await download.path(), 'utf8'), (await inspect()).svg);
     }
+    await page.click('#reset');
+    await page.fill('#title', 'Nara [UI] \\ Lab');
+    await page.fill('#role', '  Mobile\n  development  ');
+    await page.getByRole('button', { name: 'Move up Python', exact: true }).click();
+    await checkDescription('Nara [UI] \\ Lab · Mobile development · JavaScript, Python, React');
+    await page.fill('#role', '');
+    await page.getByRole('button', { name: 'Remove Python', exact: true }).click();
+    await checkDescription('Nara [UI] \\ Lab · JavaScript, React');
+    for (const skill of ['JavaScript', 'React']) {
+      await page.getByRole('button', { name: 'Remove ' + skill, exact: true }).click();
+    }
+    await checkDescription('Nara [UI] \\ Lab');
     await page.click('#reset');
     assert.equal(
       await page.inputValue('#title'),
