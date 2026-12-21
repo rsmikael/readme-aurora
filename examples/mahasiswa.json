@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "headline": "Mahasiswa Informatika · Membangun aplikasi kampus",
+  "skills": [
+    "JavaScript",
+    "Laravel",
+    "MySQL"
+  ],
+  "design": "Terrain",
+  "palette": "Lagoon",
+  "motion": false
+}

@@ -69,6 +69,7 @@
       }
       .top {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 20px;
@@ -143,6 +144,60 @@
       .tools {
         flex-wrap: wrap;
         gap: 9px;
+      }
+      dialog {
+        width: min(880px, 94vw);
+        max-height: 90vh;
+        padding: clamp(16px, 3vw, 28px);
+        border: none;
+        border-radius: 16px;
+        color: var(--ink);
+        box-shadow: 0 18px 60px #10122933;
+      }
+      dialog::backdrop {
+        background: #15162d88;
+      }
+      dialog .section-title {
+        margin-bottom: 6px;
+      }
+      dialog .sub {
+        font-size: 14px;
+      }
+      #gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 14px;
+        margin: 20px 0;
+      }
+      #gallery button {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 6px 6px 10px;
+        border-radius: 12px;
+      }
+      #gallery button:hover {
+        border-color: var(--violet);
+        color: var(--violet);
+      }
+      #gallery img {
+        width: 100%;
+        border-radius: 8px;
+      }
+      #gallery span {
+        padding-inline: 6px;
+        text-align: left;
+      }
+      dialog .tools {
+        border-top: 1px solid var(--line);
+        padding: 16px 0 10px;
+      }
+      #template-error {
+        color: #a22a34;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      input[hidden] {
+        display: none;
       }
       .grid {
         display: grid;
@@ -383,9 +438,6 @@
         .panel {
           padding: 16px;
         }
-        .top {
-          flex-wrap: wrap;
-        }
         .motifs {
           gap: 6px;
         }
@@ -420,6 +472,11 @@
           flex: 1;
           padding-inline: 8px;
           font-size: 13px;
+        }
+        .top .tools {
+          display: grid;
+          grid-template-columns: auto 1fr 1fr;
+          align-items: stretch;
         }
         nav {
           height: 60px;
@@ -456,6 +513,14 @@
           font-size: 12px;
         }
       }
+      @media (max-width: 460px) {
+        .top .tools {
+          grid-template-columns: 1fr 1fr;
+        }
+        #save {
+          grid-column: 1 / -1;
+        }
+      }
     </style>
   </head>
   <body>
@@ -467,7 +532,10 @@
           <path d="M16 8h5L11 26H6Z" fill="#74f1d0" />
         </svg>
         README Aurora
-        <a href="https://github.com/rsmikael/readme-aurora" target="_blank" rel="noopener noreferrer"
+        <a
+          href="https://github.com/rsmikael/readme-aurora"
+          target="_blank"
+          rel="noopener noreferrer"
           >GitHub ↗</a
         >
       </nav>
@@ -479,6 +547,7 @@
           <p class="sub">Design a GitHub profile header. Everything stays in your browser.</p>
         </div>
         <div class="tools">
+          <button id="templates" aria-haspopup="dialog">Templates</button>
           <button id="copy">Copy Markdown</button>
           <button id="save" class="primary">
             <svg
@@ -508,7 +577,13 @@
 Informatics student · Web development &amp; AI</textarea
           >
           <label for="handle">GitHub username</label>
-          <input id="handle" value="rsmikael" maxlength="39" spellcheck="false" autocomplete="off" />
+          <input
+            id="handle"
+            value="rsmikael"
+            maxlength="39"
+            spellcheck="false"
+            autocomplete="off"
+          />
           <label for="tag">Skills <small id="capacity"></small></label>
           <form id="newtag">
             <input id="tag" placeholder="Add a skill" maxlength="16" required /><button id="add">
@@ -546,16 +621,42 @@ Informatics student · Web development &amp; AI</textarea
                 Download <code>aurora.svg</code> and save it next to your README. Paste the Markdown
                 below into the README and commit both files.
               </p>
-              <textarea id="snippet" rows="2" aria-label="Markdown for your card" readonly></textarea>
+              <textarea
+                id="snippet"
+                rows="2"
+                aria-label="Markdown for your card"
+                readonly
+              ></textarea>
               <p>
-                Already using the Aurora CLI? Paste the same line into <code>README.source.md</code>.
-                The image is a self-contained snapshot. Edit it here and export again when your profile
-                changes.
+                Already using the Aurora CLI? Paste the same line into
+                <code>README.source.md</code>. The image is a self-contained snapshot. Edit it here
+                and export again when your profile changes.
               </p>
             </details>
           </section>
         </div>
       </div>
+      <dialog id="library" aria-labelledby="library-title" aria-describedby="template-hint">
+        <div class="section-title">
+          <h2 id="library-title">Card templates</h2>
+          <button class="link" id="close-library">Close</button>
+        </div>
+        <p class="sub" id="template-hint">
+          Choose a card to replace the headline, skills and artwork. Your name and username stay the
+          same.
+        </p>
+        <div id="gallery"></div>
+        <div class="tools">
+          <button id="load-template">Open JSON</button>
+          <input type="file" hidden id="template-file" accept=".json,application/json" />
+          <button id="save-template">Save current template</button>
+        </div>
+        <small
+          >Share the JSON with a teammate. It includes your headline and skills, so check the text
+          first.</small
+        >
+        <p role="alert" id="template-error"></p>
+      </dialog>
       <div id="live" role="status" aria-live="polite"></div>
     </main>
     <script>
@@ -570,6 +671,36 @@ Informatics student · Web development &amp; AI</textarea
         ['Citrus', '#17271d', '#94d36a', '#f4ea75'],
       ];
       const motifs = ['Waves', 'Orbit', 'Terrain', 'Prism', 'Pulse'];
+      const templates = [
+        {
+          name: 'Mahasiswa',
+          headline: 'Mahasiswa Informatika · Membangun aplikasi kampus',
+          skills: ['JavaScript', 'Laravel', 'MySQL'],
+          design: 'Terrain',
+          palette: 'Lagoon',
+        },
+        {
+          name: 'Frontend',
+          headline: 'I build accessible interfaces for the web',
+          skills: ['TypeScript', 'React', 'CSS', 'Playwright'],
+          design: 'Prism',
+          palette: 'Peach',
+        },
+        {
+          name: 'Data science',
+          headline: 'Exploring cities through maps and open data',
+          skills: ['Python', 'SQL', 'GeoPandas'],
+          design: 'Pulse',
+          palette: 'Cobalt',
+        },
+        {
+          name: 'Open source',
+          headline: 'I maintain developer tools and write docs',
+          skills: ['Rust', 'CLI', 'Markdown'],
+          design: 'Orbit',
+          palette: 'Orchid',
+        },
+      ];
       const defaults = ['JavaScript', 'React', 'Python'];
       const canvas = document.createElement('canvas').getContext('2d');
       let palette = 0,
@@ -656,14 +787,17 @@ Informatics student · Web development &amp; AI</textarea
             : '';
         return `<text x="${x}" y="${y}" font-size="${font}" font-weight="${weight}" fill="${color}"${length}>${xml(value)}</text>`;
       }
-      function scene(index, miniature = false) {
-        const colors = palettes[palette];
+      function scene(index, { miniature = false, template } = {}) {
+        const colors = template
+          ? palettes.find(([name]) => name === template.palette)
+          : palettes[palette];
         const [, bg, a, b] = colors;
         const label = byId('title').value.trim() || 'Your name';
         const handle = byId('handle').value.trim().replace(/^@+/, '');
-        const headline = byId('role').value.trim().replace(/\s+/g, ' ');
-        const animate = byId('motion').checked && !miniature;
-        const tagWidths = skills.map((s) => Math.ceil(textWidth(s, 14, 600)) + 28);
+        const headline = (template?.headline ?? byId('role').value).trim().replace(/\s+/g, ' ');
+        const animate = byId('motion').checked && !miniature && !template;
+        const names = template?.skills ?? skills;
+        const tagWidths = names.map((s) => Math.ceil(textWidth(s, 14, 600)) + 28);
         const factor = Math.min(
           1,
           450 /
@@ -673,7 +807,7 @@ Informatics student · Web development &amp; AI</textarea
             ),
         );
         let left = 0;
-        const tags = skills
+        const tags = names
           .map((value, i) => {
             const x = left,
               width = tagWidths[i];
@@ -684,7 +818,7 @@ Informatics student · Web development &amp; AI</textarea
             );
           })
           .join('');
-        const description = [label, headline, skills.join(', ')].filter(Boolean).join(' · ');
+        const description = [label, headline, names.join(', ')].filter(Boolean).join(' · ');
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${miniature ? 430 : 860}" height="${miniature ? 204 : 300}" viewBox="${miniature ? '470 48 390 204' : '0 0 860 300'}" role="img" aria-labelledby="title">
   <title id="title">${xml(description)}</title>
   <defs>
@@ -727,7 +861,7 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
         }
         for (const [i, btn] of [...byId('motifs').children].entries()) {
           btn.setAttribute('aria-pressed', i === motif);
-          btn.firstChild.src = dataUri(scene(i, true));
+          btn.firstChild.src = dataUri(scene(i, { miniature: true }));
         }
         render();
       }
@@ -829,20 +963,106 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
       };
       for (const key of ['handle', 'title', 'role', 'motion']) byId(key).oninput = render;
       byId('reset').onclick = () => {
-        for (const key of ['title', 'role', 'handle', 'tag']) byId(key).value = byId(key).defaultValue;
+        for (const key of ['title', 'role', 'handle', 'tag'])
+          byId(key).value = byId(key).defaultValue;
         byId('motion').checked = false;
         motif = palette = 0;
         skills = [...defaults];
         drawTags();
         choices();
       };
-      byId('save').onclick = () => {
+      function download(filename, data, type) {
         const link = document.createElement('a');
-        link.download = 'aurora.svg';
-        link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        link.download = filename;
+        link.href = URL.createObjectURL(new Blob([data], { type }));
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+      }
+      byId('save').onclick = () => {
+        download('aurora.svg', svg, 'image/svg+xml');
         notify('Save aurora.svg next to your README.');
+      };
+      const library = byId('library');
+      function applyTemplate(template) {
+        const { headline, design, palette: theme, motion, skills: tags } = template;
+        const designIndex = motifs.indexOf(design);
+        const colorIndex = palettes.findIndex(([name]) => name === theme);
+        const validText = (text, field) =>
+          typeof text === 'string' &&
+          text.length <= byId(field).maxLength &&
+          !/[\u0000-\u0008\u000b-\u001f\ud800-\udfff\ufffe\uffff]/u.test(text);
+        if (
+          template.version !== 1 ||
+          designIndex < 0 ||
+          colorIndex < 0 ||
+          typeof motion !== 'boolean' ||
+          !validText(headline, 'role') ||
+          !Array.isArray(tags) ||
+          tags.length > 4 ||
+          !tags.every(
+            (tag) =>
+              validText(tag, 'tag') && tag.trim() && tag === tag.trim() && !tag.includes('\n'),
+          ) ||
+          new Set(tags.map((tag) => tag.toLowerCase())).size !== tags.length
+        ) {
+          throw new Error('Unsupported template');
+        }
+        // Apply only the portable fields, after validating the entire template.
+        motif = designIndex;
+        palette = colorIndex;
+        skills = [...tags];
+        byId('role').value = headline;
+        byId('motion').checked = motion;
+        drawTags();
+        choices();
+        library.close();
+        notify('Template applied. Your name and username are unchanged.');
+      }
+      byId('templates').onclick = () => {
+        byId('template-error').textContent = '';
+        const gallery = byId('gallery');
+        gallery.replaceChildren();
+        for (const template of templates) {
+          const btn = button('', () => applyTemplate({ version: 1, motion: false, ...template }));
+          const img = new Image();
+          img.src = dataUri(scene(motifs.indexOf(template.design), { template }));
+          img.alt = template.headline + ' · ' + template.skills.join(', ');
+          const caption = document.createElement('span');
+          caption.textContent = template.name;
+          btn.append(img, caption);
+          gallery.append(btn);
+        }
+        library.showModal();
+      };
+      byId('close-library').onclick = () => library.close();
+      byId('save-template').onclick = () => {
+        const template = {
+          version: 1,
+          headline: byId('role').value,
+          skills,
+          design: motifs[motif],
+          palette: palettes[palette][0],
+          motion: byId('motion').checked,
+        };
+        download(
+          'aurora-template.json',
+          JSON.stringify(template, null, 2) + '\n',
+          'application/json',
+        );
+      };
+      byId('load-template').onclick = () => byId('template-file').click();
+      byId('template-file').onchange = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        event.target.value = '';
+        try {
+          if (file.size > 8192) throw new Error('File too large');
+          const text = await file.text();
+          if (library.open) applyTemplate(JSON.parse(text));
+        } catch {
+          byId('template-error').textContent =
+            'Choose a valid Card Studio template (.json, up to 8 KB).';
+        }
       };
       byId('copy').onclick = async () => {
         try {
