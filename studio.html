@@ -895,13 +895,32 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
         byId('swatches').append(btn);
       });
       let dragged;
-      function move(from, to) {
-        if (from == null || to < 0 || to >= skills.length || from === to) return;
-        const [item] = skills.splice(from, 1);
-        skills.splice(to, 0, item);
-        drawTags();
-        byId('tags').children[to].focus();
-      }
+     
+function move(from, to) {
+  if (from == null || to < 0 || to >= skills.length || from === to) return;
+  const activeButton = document.activeElement;
+  const direction = activeButton?.getAttribute('aria-label')?.startsWith('Move up ')
+    ? 'Move up'
+    : activeButton?.getAttribute('aria-label')?.startsWith('Move down ')
+      ? 'Move down'
+      : null;
+
+  const [item] = skills.splice(from, 1);
+  skills.splice(to, 0, item);
+  drawTags();
+
+  const row = byId('tags').children[to];
+  if (direction) {
+    const preferred = [...row.querySelectorAll('button')].find(
+      (btn) => btn.getAttribute('aria-label') === `${direction} ${item}` && !btn.disabled,
+    );
+    const fallback = [...row.querySelectorAll('button')].find((btn) => !btn.disabled);
+    (preferred || fallback || row).focus();
+  } else {
+    row.focus();
+  }
+}
+
       function drawTags() {
         const list = byId('tags');
         list.replaceChildren();
@@ -961,8 +980,15 @@ ${animate ? '<style>@media (prefers-reduced-motion:no-preference){#art{animation
         if (skills.some((s) => s.toLowerCase() === name.toLowerCase()))
           return notify('That skill is already listed.');
         skills.push(name);
-        byId('tag').value = '';
-        drawTags();
+byId('tag').value = '';
+drawTags();
+
+if (byId('tag').disabled) {
+  const row = byId('tags').lastElementChild;
+  row.querySelector('button[aria-label^="Move up "]').focus();
+} else {
+  byId('tag').focus();
+}
       };
       for (const key of ['handle', 'title', 'role', 'motion']) byId(key).oninput = render;
       byId('reset').onclick = () => {
