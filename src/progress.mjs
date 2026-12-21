@@ -74,6 +74,9 @@ function nextLabel(row) {
 }
 
 export function markdownReport({ login, repository, rows }) {
+  validateLogin(login);
+  const discussions = new URLSearchParams({ q: 'is:discussion commenter:' + login, type: 'discussions' });
+  const pulls = new URLSearchParams({ q: 'is:pr is:merged author:' + login, type: 'pullrequests' });
   return [
     '### @' + login + ' · Achievement estimates',
     '',
@@ -82,8 +85,10 @@ export function markdownReport({ login, repository, rows }) {
     ...rows.map(row => '| ' + row.name + ' | ' + (row.value ?? '—') + ' ' + row.unit +
       ' | ' + nextLabel(row) + ' | ' + (row.remaining ?? '—') + ' |'),
     '',
-    repository ? 'Highest public star count on ' + repository + '.' : '',
-    'PRs and stars use public data. Co-authorship and answers are manual. GitHub awards badges separately.',
+    ...(repository ? ['Highest public star count on `' + repository + '`.', ''] : []),
+    '[Merged PRs](https://github.com/search?' + pulls + ') and stars use public data.',
+    'Co-authorship and accepted answers are manual. [Review discussion comments](https://github.com/search?' +
+      discussions + ') and count only replies marked as the answer. GitHub awards badges separately.',
   ].join('\n').trimEnd() + '\n';
 }
 

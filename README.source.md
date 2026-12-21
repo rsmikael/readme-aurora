@@ -149,7 +149,7 @@ Add `![Public activity estimates](./milestones.svg)` to your profile to share a 
 
 - Pull Shark uses the number of merged public PRs you authored.
 - Starstruck uses the highest star count on one public, non-fork repository you own.
-- For Pair Extraordinaire and Galaxy Brain, supply verified counts with `--pairs` and `--answers`. They stay unverified when omitted. You can search Discussions for `answered-by:YOUR_LOGIN` to review accepted answers.
+- For Pair Extraordinaire and Galaxy Brain, supply verified counts with `--pairs` and `--answers`. They stay unverified when omitted. In GitHub search, select **Discussions** and enter `is:discussion commenter:YOUR_LOGIN` to find candidate threads. Open each thread and check whether your reply is marked as the answer. Only enter the verified count. A comment alone does not count, and empty search results may miss private activity.
 
 The command reads the public GitHub API without a token. Missing private activity, repository transfers and API indexing delays can affect counts. [Community estimates](https://github.com/Schweinepriester/github-profile-achievements#tiers) give you targets. [GitHub](https://docs.github.com/en/account-and-profile/reference/profile-reference#earning-achievements) determines badge eligibility.
 

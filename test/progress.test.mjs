@@ -62,3 +62,16 @@ test('formats JSON, SVG and Markdown from the command using a public sample', as
   assert.match(await runProgress([...args, '--format', 'svg']), /^<svg/);
   assert.match(await runProgress(args), /7 merged PRs/);
 });
+
+test('report links to candidate discussions without treating comments as accepted answers', () => {
+  const report = progress('test-user', { merged: 3, stars: 12, repository: 'test-repo' });
+  const md = markdownReport(report);
+  const [pulls, comments] = [...md.matchAll(/\]\((https:\/\/github\.com\/search\?[^)]+)\)/g)]
+    .map(match => new URL(match[1]).searchParams);
+  assert.equal(pulls.get('q'), 'is:pr is:merged author:test-user');
+  assert.equal(comments.get('type'), 'discussions');
+  assert.equal(comments.get('q'), 'is:discussion commenter:test-user');
+  assert.doesNotMatch(md, /answered-by:/);
+  assert.match(md, /Galaxy Brain \| — accepted answers \| Unverified/);
+  assert.match(md, /only replies marked as the answer/);
+});
