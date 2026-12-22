@@ -18,6 +18,34 @@ const path = require('node:path');
       if (/^https?:/.test(r.url())) net.push(r.url());
     });
     await page.goto(pathToFileURL(path.resolve(__dirname, '../studio.html')).href);
+    // Use real key presses. Targeting a button each time would mask lost focus.
+    const activeControl = () =>
+      page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id);
+    const skillOrder = () => page.locator('#tags span').allTextContents();
+    await page.fill('#tag', 'Go');
+    await page.keyboard.press('Enter');
+    assert.equal(await activeControl(), 'Move up Go', 'Focus should follow the fourth skill');
+    await page.keyboard.press('Enter');
+    assert.equal(await activeControl(), 'Move up Go');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await skillOrder(), ['JavaScript', 'Go', 'React', 'Python']);
+    await page.keyboard.press('Space');
+    assert.deepEqual(await skillOrder(), ['Go', 'JavaScript', 'React', 'Python']);
+    assert.match(await activeControl(), /^(Move down|Remove) Go$/);
+    await page.getByRole('button', { name: 'Move down Go', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await activeControl(), 'Move down Go');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await skillOrder(), ['JavaScript', 'React', 'Python', 'Go']);
+    assert.match(await activeControl(), /^(Move up|Remove) Go$/);
+    await page.getByRole('button', { name: 'Remove Go', exact: true }).press('Enter');
+    assert.equal(await activeControl(), 'tag');
+    await page.getByRole('button', { name: 'Remove Python', exact: true }).press('Enter');
+    await page.keyboard.type('Python');
+    await page.keyboard.press('Enter');
+    assert.equal(await activeControl(), 'tag', 'Keep the input focused while there is capacity');
+    assert.deepEqual(await skillOrder(), ['JavaScript', 'React', 'Python']);
     const design = page.locator('#motifs button'),
       palette = page.locator('#swatches button');
     assert.ok((await design.count()) >= 5);
@@ -193,7 +221,7 @@ const path = require('node:path');
     assert.deepEqual(net, []);
     console.log(
       variants.size,
-      'unique valid SVGs, 6 viewport widths, motion, input, reordering, templates, JSON round trip, export, reset and offline checks passed.',
+      'unique valid SVGs, 6 viewport widths, motion, input, keyboard focus, reordering, templates, JSON round trip, export, reset and offline checks passed.',
     );
   } finally {
     await browser.close();
