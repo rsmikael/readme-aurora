@@ -18,6 +18,30 @@ const path = require('node:path');
       if (/^https?:/.test(r.url())) net.push(r.url());
     });
     await page.goto(pathToFileURL(path.resolve(__dirname, '../studio.html')).href);
+    // Start with an existing skill so both boundaries can be reached without filling the list.
+    const activeControl = () =>
+      page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id);
+    const skillOrder = () => page.locator('#tags span').allTextContents();
+    const skillButton = (name) => page.getByRole('button', { name, exact: true });
+    await skillButton('Move up Python').focus();
+    // Re-targeting the button before each key press would hide a loss of focus.
+    await page.keyboard.press('Space');
+    assert.equal(await activeControl(), 'Move up Python');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await skillOrder(), ['Python', 'JavaScript', 'React']);
+    assert.match(await activeControl(), /^(Move down|Remove) Python$/);
+    await skillButton('Move down Python').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await activeControl(), 'Move down Python');
+    await page.keyboard.press('Space');
+    assert.deepEqual(await skillOrder(), ['JavaScript', 'React', 'Python']);
+    assert.match(await activeControl(), /^(Move up|Remove) Python$/);
+    await skillButton('Remove Python').press('Enter');
+    assert.equal(await activeControl(), 'tag');
+    await page.keyboard.type('Python');
+    await page.keyboard.press('Enter');
+    assert.equal(await activeControl(), 'tag', 'Keep the input focused while there is capacity');
+    assert.deepEqual(await skillOrder(), ['JavaScript', 'React', 'Python']);
     const design = page.locator('#motifs button'),
       palette = page.locator('#swatches button');
     assert.ok((await design.count()) >= 5);
@@ -193,7 +217,7 @@ const path = require('node:path');
     assert.deepEqual(net, []);
     console.log(
       variants.size,
-      'unique valid SVGs, 6 viewport widths, motion, input, reordering, templates, JSON round trip, export, reset and offline checks passed.',
+      'unique valid SVGs, 6 viewport widths, motion, input, keyboard focus, reordering, templates, JSON round trip, export, reset and offline checks passed.',
     );
   } finally {
     await browser.close();
