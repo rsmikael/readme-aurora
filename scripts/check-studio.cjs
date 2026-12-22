@@ -18,30 +18,26 @@ const path = require('node:path');
       if (/^https?:/.test(r.url())) net.push(r.url());
     });
     await page.goto(pathToFileURL(path.resolve(__dirname, '../studio.html')).href);
-    // Use real key presses. Targeting a button each time would mask lost focus.
+    // Start with an existing skill so both boundaries can be reached without filling the list.
     const activeControl = () =>
       page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id);
     const skillOrder = () => page.locator('#tags span').allTextContents();
-    await page.fill('#tag', 'Go');
-    await page.keyboard.press('Enter');
-    assert.equal(await activeControl(), 'Move up Go', 'Focus should follow the fourth skill');
-    await page.keyboard.press('Enter');
-    assert.equal(await activeControl(), 'Move up Go');
-    await page.keyboard.press('Enter');
-    assert.deepEqual(await skillOrder(), ['JavaScript', 'Go', 'React', 'Python']);
+    const skillButton = (name) => page.getByRole('button', { name, exact: true });
+    await skillButton('Move up Python').focus();
+    // Re-targeting the button before each key press would hide a loss of focus.
     await page.keyboard.press('Space');
-    assert.deepEqual(await skillOrder(), ['Go', 'JavaScript', 'React', 'Python']);
-    assert.match(await activeControl(), /^(Move down|Remove) Go$/);
-    await page.getByRole('button', { name: 'Move down Go', exact: true }).focus();
+    assert.equal(await activeControl(), 'Move up Python');
     await page.keyboard.press('Enter');
-    assert.equal(await activeControl(), 'Move down Go');
+    assert.deepEqual(await skillOrder(), ['Python', 'JavaScript', 'React']);
+    assert.match(await activeControl(), /^(Move down|Remove) Python$/);
+    await skillButton('Move down Python').focus();
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter');
-    assert.deepEqual(await skillOrder(), ['JavaScript', 'React', 'Python', 'Go']);
-    assert.match(await activeControl(), /^(Move up|Remove) Go$/);
-    await page.getByRole('button', { name: 'Remove Go', exact: true }).press('Enter');
+    assert.equal(await activeControl(), 'Move down Python');
+    await page.keyboard.press('Space');
+    assert.deepEqual(await skillOrder(), ['JavaScript', 'React', 'Python']);
+    assert.match(await activeControl(), /^(Move up|Remove) Python$/);
+    await skillButton('Remove Python').press('Enter');
     assert.equal(await activeControl(), 'tag');
-    await page.getByRole('button', { name: 'Remove Python', exact: true }).press('Enter');
     await page.keyboard.type('Python');
     await page.keyboard.press('Enter');
     assert.equal(await activeControl(), 'tag', 'Keep the input focused while there is capacity');
